@@ -82,3 +82,9 @@ target/
 *.tfstate.lock.info
 *.auto.tfvars
 handler.zip
+
+# MacOS
+.DS_Store
+
+# Wheel Files
+*.whl

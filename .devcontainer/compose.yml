@@ -1,0 +1,43 @@
+volumes:
+  s3pypi_localstack_data: {}
+
+services:
+  s3pypi: &s3pypi
+    image: ghcr.io/astral-sh/uv:python3.13-bookworm
+    working_dir: /workspace/
+    container_name: s3pypi_latest
+    depends_on:
+      - localstack
+      - localstack-s3-ui
+    volumes:
+      - '../:/workspace'
+
+  localstack:
+    image: localstack/localstack:0.12.8
+    container_name: localstack
+    ports:
+      - "4566:4566"   # LocalStack main API port
+      - "8080:8080"   # LocalStack UI port
+    environment:
+      - SERVICES=s3
+      - DEBUG=1
+      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - DATA_DIR=/localstack/data
+    volumes:
+      - s3pypi_localstack_data:/localstack/
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  localstack-s3-ui:
+    container_name: localstack-s3-ui
+    depends_on:
+      - localstack
+    image: gosuper/localstack-s3-ui
+    ports:
+      - 9000:9000
+    environment:
+      - API_REQ_FILE_PATH=/tmp/localstack/data/recorded_api_calls.json
+      - PORT=9000
+    volumes:
+      - s3pypi_localstack_data:/tmp/localstack

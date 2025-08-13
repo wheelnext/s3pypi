@@ -12,8 +12,8 @@ s3pypi = "s3pypi.__main__:main"
 
 [tool.poetry.dependencies]
 boto3 = "^1.34.11"
-boto3-stubs = {extras = ["dynamodb", "s3"], version = "^1.34.11"}
-python = "^3.8"
+boto3-stubs = { extras = ["dynamodb", "s3"], version = "^1.34.11" }
+python = "^3.10"
 
 [tool.poetry.group.dev.dependencies]
 black = "^23.12.1"
@@ -25,6 +25,9 @@ mypy = "^1.8.0"
 pyinstrument = "^4.6.1"
 pytest = "^7.4.3"
 pytest-cov = "^4.1.0"
+variantlib = { git = "https://github.com/wheelnext/variantlib.git", extras = [
+    "cli",
+], rev = "9f492687463153fc6f5a97f2b9d5d8c1104e4f06" }
 
 [build-system]
 requires = ["poetry>=0.12"]

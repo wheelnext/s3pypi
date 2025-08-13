@@ -61,6 +61,14 @@ class S3Storage:
             return Index()
         return Index.parse(html.decode())
 
+    def get_object(self, directory: str, filename: str) -> bytes:
+        try:
+            return self._object(directory, filename).get()["Body"].read()
+        except botocore.exceptions.ClientError as e:
+            raise FileNotFoundError(
+                f"Impossible to get variant JSON file `{filename}` from `{directory}`"
+            ) from e
+
     @contextmanager
     def locked_index(self, directory: str) -> Iterator[Index]:
         with self.lock(directory):

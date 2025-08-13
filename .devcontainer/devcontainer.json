@@ -1,0 +1,66 @@
+// For format details, see https://containers.dev/implementors/json_reference/
+{
+    "name": "s3pypi-dev",
+    "dockerComposeFile": [
+        "compose.yml"
+    ],
+    "init": true,
+    "overrideCommand": true,
+    "postCreateCommand": "bash /workspace/.devcontainer/install.sh && sleep infinity",
+    "service": "s3pypi",
+    "workspaceFolder": "/workspace",
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "editor.formatOnSave": true,
+                "[python]": {
+                    "analysis.autoImportCompletions": true,
+                    // https://github.com/microsoft/pylance-release/wiki/Pylance-Configuration-Tips
+                    "analysis.languageServerMode": "light",
+                    "analysis.typeCheckingMode": "basic",
+                    "defaultInterpreterPath": "/usr/local/bin/python",
+                    "editor.codeActionsOnSave": {
+                        "source.organizeImports": "always"
+                    },
+                    // "editor.defaultFormatter": "charliermarsh.ruff",
+                    "languageServer": "Pylance",
+                    "linting.enabled": true,
+                    "linting.flake8Enabled": true,
+                    "linting.mypyEnabled": true,
+                    "linting.mypyPath": "/usr/local/bin/mypy",
+                    "linting.mypyArgs": [
+                        "--config-file",
+                        "/app/pyproject.toml"
+                    ],
+                    "linting.pylintEnabled": true
+                }
+            },
+            // https://code.visualstudio.com/docs/remote/devcontainerjson-reference#_vs-code-specific-properties
+            // Add the IDs of extensions you want installed when the container is created.
+            "extensions": [
+                // python
+                "ms-python.python",
+                // Language Server
+                "ms-python.vscode-pylance",
+                // Type Checker
+                // "ms-python.mypy-type-checker",  // Very slow, only use when debugging type issues
+                // Linting
+                "charliermarsh.ruff",
+                // HTML Linting
+                // "monosans.djlint",
+                // TOML
+                "tamasfe.even-better-toml",
+                // YAML
+                "redhat.vscode-yaml",
+                // Markdown
+                "davidanson.vscode-markdownlint",
+                // Makefiles
+                "ms-vscode.makefile-tools",
+                // Docker
+                "ms-azuretools.vscode-docker",
+                // Env
+                "IronGeek.vscode-env"
+            ]
+        }
+    }
+}

@@ -1,5 +1,6 @@
 import logging
 import re
+import tempfile
 from contextlib import suppress
 from dataclasses import dataclass
 from itertools import groupby
@@ -8,6 +9,8 @@ from pathlib import Path
 from typing import List
 
 import boto3
+from variantlib.commands.add_wheel_to_index_json import add_wheel_to_index_json
+from variantlib.constants import VALIDATION_WHEEL_NAME_REGEX
 
 from s3pypi import __prog__
 from s3pypi.exceptions import S3PyPiError
@@ -57,6 +60,55 @@ def upload_packages(
         with storage.locked_index(directory) as index:
             for distr in group:
                 filename = distr.local_path.name
+
+                wheel_info = VALIDATION_WHEEL_NAME_REGEX.fullmatch(
+                    distr.local_path.name
+                )
+
+                if (vlabel := wheel_info.group("variant_label")) is not None:
+                    log.info(
+                        "Wheel Variant `%s` found. Computing the variants.json file",
+                        distr.local_path.name,
+                    )
+
+                    variant_filename = f"{wheel_info.group('namever')}-variants.json"
+
+                    with tempfile.TemporaryDirectory() as tmpdir:
+                        tmpdir_p = Path(tmpdir)
+                        variant_filepath = tmpdir_p / variant_filename
+
+                        extra_flags = []
+                        with suppress(FileNotFoundError):
+                            object = storage.get_object(directory, variant_filename)
+                            log.info(
+                                "Existing variant.json file downloaded for update: `%s`.",
+                                variant_filename,
+                            )
+                            with variant_filepath.open(mode="wb") as f:
+                                f.write(object)
+
+                            extra_flags = [
+                                "-i",
+                                str(variant_filepath.resolve()),
+                                "--overwrite",
+                            ]
+
+                        add_wheel_to_index_json(
+                            [
+                                "-f",
+                                str(distr.local_path),
+                                "-o",
+                                tmpdir,
+                                *extra_flags,
+                            ]
+                        )
+                        log.info(
+                            "Uploading `%s` file to the index.", variant_filepath.name
+                        )
+                        storage.put_distribution(directory, variant_filepath.resolve())
+                        index.filenames[variant_filepath.name] = Hash.of(
+                            "sha256", variant_filepath.resolve()
+                        )
 
                 if not force and filename in index.filenames:
                     existing_files.append(filename)
